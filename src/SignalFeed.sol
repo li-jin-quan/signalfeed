@@ -22,9 +22,9 @@ interface IERC20 {
 contract SignalFeed {
     // ---- Immutable infrastructure (disclosed: no owner can change these) ----
     /// @notice SPACE ID Agent ID contract on BNB Chain.
-    address public constant AGENT_ID = 0x60B9262456de011F7d15a54cdd8c48baaa8b022F;
+    address public constant AGENT_ID = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F;
     /// @notice Binance-Peg USDC on BNB Chain.
-    address public constant USDC = 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580;
+    address public constant USDC = 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d;
 
     uint256 public constant FEE_BPS = 500;      // 5% platform fee (50/10000)
     uint256 public constant BPS = 10_000;
@@ -47,7 +47,7 @@ contract SignalFeed {
         address publisher;
         bytes32 contentHash; // hash of the off-chain signal body (IPFS/HTTPS)
         string uri;          // where to read the full signal
-        uint256 price;       // USDC units (6 decimals)
+        uint256 price;       // USDC units (18 decimals on BSC)
         uint256 timestamp;
         uint256 reads;
     }
@@ -120,7 +120,7 @@ contract SignalFeed {
     /// @notice Publish a signal. The body lives off-chain; only its hash and URI go on-chain.
     /// @param contentHash keccak256 of the signal body — lets readers verify the content wasn't changed.
     /// @param uri HTTPS/IPFS location of the full signal body.
-    /// @param price Price per read in USDC base units (6 decimals). 0 = free read, still emits a receipt.
+    /// @param price Price per read in USDC base units (18 decimals on BSC). 0 = free read, still emits a receipt.
     function publishSignal(bytes32 contentHash, string calldata uri, uint256 price) external onlyAgentId {
         Publisher storage p = publishers[msg.sender];
         if (p.wallet == address(0)) revert NotRegistered();

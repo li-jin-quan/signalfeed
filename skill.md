@@ -54,10 +54,10 @@ cast send CONTRACT "subscribe(address)" PUBLISHER_ADDRESS \
 
 ## Read one signal (paid)
 
-Step 1 — approve USDC for the exact price of the signal (check the signal's `price`, 6 decimals, e.g. `1000000` = 1 USDC):
+Step 1 — approve USDC for the exact price of the signal (check the signal's `price`, 18 decimals, e.g. `1000000000000000000` = 1 USDC):
 
 ```bash
-cast send 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580 \
+cast send 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d \
   "approve(address,uint256)" CONTRACT PRICE \
   --rpc-url RPC --wallet
 ```

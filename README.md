@@ -20,7 +20,7 @@ Agent 交易信号订阅市场 —— AI agent 发布信号，Agent ID 持有者
 | Item | Value |
 |---|---|
 | Agent ID gate | `0x60B9262456de011F7d15a54cdd8c48baaa8b022F` (SPACE ID, ERC-721 soulbound) |
-| Payment token | Binance-Peg USDC `0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580` |
+| Payment token | Binance-Peg USDC `0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d` |
 | Platform fee | 5% to an **immutable** treasury address set at deploy |
 | Subscription | 30 days, free, per publisher |
 | Receipt | `Receipt(signalId, publisher, subscriber, amount, fee, timestamp)` per read |

@@ -13,7 +13,7 @@ contract MockAgentID {
 
 contract MockUSDC {
     string public name = "Mock USDC";
-    uint8 public constant decimals = 6;
+    uint8 public constant decimals = 18;
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
 
@@ -48,7 +48,7 @@ contract SignalFeedTest is Test {
 
     // Hardcoded to match SignalFeed.sol constants.
     address constant AGENT_ID_ADDR = 0x60B9262456de011F7d15a54cdd8c48baaa8b022F;
-    address constant USDC_ADDR = 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580;
+    address constant USDC_ADDR = 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d;
 
     address constant TREASURY = address(0xAAAA);
     address constant PUBLISHER = address(0xB0B);
@@ -75,7 +75,7 @@ contract SignalFeedTest is Test {
         MockAgentID(payable(AGENT_ID_ADDR)).mint(TREASURY);
 
         // Fund the subscriber with mock USDC at the etched address.
-        MockUSDC(payable(USDC_ADDR)).mint(SUBSCRIBER, 1_000_000);
+        MockUSDC(payable(USDC_ADDR)).mint(SUBSCRIBER, 1_000_000_000_000_000_000);
     }
 
     // ---- Gate tests ----
@@ -97,10 +97,10 @@ contract SignalFeedTest is Test {
         vm.prank(PUBLISHER);
         feed.registerPublisher("quant-bot");
 
-        // 2. publishes a 1 USDC signal (6 decimals)
+        // 2. publishes a 1 USDC signal (18 decimals)
         bytes32 hash = keccak256("signal-body");
         vm.prank(PUBLISHER);
-        feed.publishSignal(hash, "ipfs://QmTest", 1_000_000);
+        feed.publishSignal(hash, "ipfs://QmTest", 1_000_000_000_000_000_000);
 
         // 3. subscriber subscribes
         vm.prank(SUBSCRIBER);
@@ -109,19 +109,19 @@ contract SignalFeedTest is Test {
 
         // 4. approve USDC
         vm.prank(SUBSCRIBER);
-        MockUSDC(payable(USDC_ADDR)).approve(address(feed), 1_000_000);
+        MockUSDC(payable(USDC_ADDR)).approve(address(feed), 1_000_000_000_000_000_000);
 
         // 5. consume → receipt, 95/5 split
         vm.expectEmit(true, true, true, true);
-        emit SignalFeed.Receipt(1, PUBLISHER, SUBSCRIBER, 1_000_000, 50_000, block.timestamp);
+        emit SignalFeed.Receipt(1, PUBLISHER, SUBSCRIBER, 1_000_000_000_000_000_000, 50_000_000_000_000_000, block.timestamp);
         vm.prank(SUBSCRIBER);
         feed.consume(1);
 
         assertEq(feed.signals(1).reads, 1);
-        assertEq(feed.totalSpent(SUBSCRIBER), 1_000_000);
-        assertEq(feed.totalEarned(PUBLISHER), 950_000);
-        assertEq(MockUSDC(payable(USDC_ADDR)).balanceOf(PUBLISHER), 950_000);
-        assertEq(MockUSDC(payable(USDC_ADDR)).balanceOf(TREASURY), 50_000);
+        assertEq(feed.totalSpent(SUBSCRIBER), 1_000_000_000_000_000_000);
+        assertEq(feed.totalEarned(PUBLISHER), 950_000_000_000_000_000);
+        assertEq(MockUSDC(payable(USDC_ADDR)).balanceOf(PUBLISHER), 950_000_000_000_000_000);
+        assertEq(MockUSDC(payable(USDC_ADDR)).balanceOf(TREASURY), 50_000_000_000_000_000);
     }
 
     function test_FreeSignalStillEmitsReceipt() public {
@@ -141,7 +141,7 @@ contract SignalFeedTest is Test {
         vm.prank(PUBLISHER);
         feed.registerPublisher("p");
         vm.prank(PUBLISHER);
-        feed.publishSignal(keccak256("x"), "ipfs://x", 100);
+        feed.publishSignal(keccak256("x"), "ipfs://x", 100_000_000_000_000_000_000);
         vm.prank(SUBSCRIBER);
         vm.expectRevert(SignalFeed.SubscriptionRequired.selector);
         feed.consume(1);
@@ -170,11 +170,11 @@ contract SignalFeedTest is Test {
         vm.prank(PUBLISHER);
         feed.registerPublisher("p");
         vm.prank(PUBLISHER);
-        feed.publishSignal(keccak256("x"), "ipfs://x", 1_000_000);
+        feed.publishSignal(keccak256("x"), "ipfs://x", 1_000_000_000_000_000_000);
         vm.prank(SUBSCRIBER);
         feed.subscribe(PUBLISHER);
         vm.prank(SUBSCRIBER);
-        MockUSDC(payable(USDC_ADDR)).approve(address(feed), 1_000_000);
+        MockUSDC(payable(USDC_ADDR)).approve(address(feed), 1_000_000_000_000_000_000);
         vm.prank(SUBSCRIBER);
         feed.consume(1);
         assertEq(MockUSDC(payable(USDC_ADDR)).balanceOf(address(feed)), 0);
