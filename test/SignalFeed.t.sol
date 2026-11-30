@@ -47,7 +47,7 @@ contract SignalFeedTest is Test {
     MockUSDC usdc;
 
     // Hardcoded to match SignalFeed.sol constants.
-    address constant AGENT_ID_ADDR = 0x60B9262456de011F7d15a54cdd8c48baaa8b022F;
+    address constant AGENT_ID_ADDR = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F;
     address constant USDC_ADDR = 0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d;
 
     address constant TREASURY = address(0xAAAA);
@@ -117,7 +117,8 @@ contract SignalFeedTest is Test {
         vm.prank(SUBSCRIBER);
         feed.consume(1);
 
-        assertEq(feed.signals(1).reads, 1);
+        (uint256 sid, address pub, bytes32 h, string memory uri, uint256 price, uint256 ts, uint256 reads) = feed.signals(1);
+        assertEq(reads, 1);
         assertEq(feed.totalSpent(SUBSCRIBER), 1_000_000_000_000_000_000);
         assertEq(feed.totalEarned(PUBLISHER), 950_000_000_000_000_000);
         assertEq(MockUSDC(payable(USDC_ADDR)).balanceOf(PUBLISHER), 950_000_000_000_000_000);
@@ -133,7 +134,8 @@ contract SignalFeedTest is Test {
         feed.subscribe(PUBLISHER);
         vm.prank(SUBSCRIBER);
         feed.consume(1);
-        assertEq(feed.signals(1).reads, 1);
+        (uint256 sid, address pub, bytes32 h, string memory uri, uint256 price, uint256 ts, uint256 reads) = feed.signals(1);
+        assertEq(reads, 1);
         assertEq(feed.totalSpent(SUBSCRIBER), 0);
     }
 
