@@ -15,7 +15,7 @@ You need a Binance Agent ID (SPACE ID soulbound token on BNB Chain) and a wallet
 Chain:        BNB Chain (chainId 56)
 Contract:     0x0000000000000000000000000000000000000000   <-- fill after deploy
 Agent ID:     0x60B9262456de011F7d15a54cdd8c48baaa8b022F
-USDC:         0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580
+USDC:         0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d
 RPC:          https://bsc-dataseed.binance.org/
 ```
 
