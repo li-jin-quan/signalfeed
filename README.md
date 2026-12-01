@@ -55,7 +55,7 @@ Verify source on BscScan — required by the contest.
 ## Status
 
 - [x] Contract written
-- [ ] Foundry tests green
+- [x] Foundry tests green (8/8) — `forge build` clean, zero warnings
 - [ ] Deployed to BNB Chain + BscScan verified
 - [ ] Contest submission filed
 
