@@ -96,6 +96,8 @@ contract SignalFeed {
 
     /// @notice Only addresses holding a SPACE ID Agent ID may call.
     modifier onlyAgentId() {
+        // balanceOf is a soulbound ERC-721 balance; zero is the exact gate condition.
+        // forge-lint: disable-next-line(incorrect-strict-equality)
         if (IAgentID(AGENT_ID).balanceOf(msg.sender) == 0) revert NoAgentId(msg.sender);
         _;
     }
@@ -166,6 +168,8 @@ contract SignalFeed {
     function consume(uint256 signalId) external onlyAgentId {
         Signal storage s = signals[signalId];
         if (s.id == 0) revert UnknownSignal();
+        // 30-day window: validator skew of a few seconds is immaterial here.
+        // forge-lint: disable-next-line(block-timestamp)
         if (subscriptionExpiry[msg.sender][s.publisher] < block.timestamp) revert SubscriptionRequired();
 
         Publisher storage p = publishers[s.publisher];
@@ -174,19 +178,19 @@ contract SignalFeed {
         uint256 fee = (s.price * FEE_BPS) / BPS;
         uint256 payout = s.price - fee;
 
-        // Effects before interactions (reentrancy hygiene).
+        // Checks-effects-interactions: all state changes and the receipt event
+        // happen before any external call, so a reentrant token cannot reorder logs.
         s.reads++;
         p.totalReads++;
         totalSpent[msg.sender] += s.price;
         totalEarned[s.publisher] += payout;
+        emit Receipt(signalId, s.publisher, msg.sender, s.price, fee, block.timestamp);
 
         if (s.price > 0) {
             // Caller → publisher (95%), caller → treasury (5%). Contract never holds funds.
             if (!IERC20(USDC).transferFrom(msg.sender, s.publisher, payout)) revert TransferFailed();
             if (fee > 0 && !IERC20(USDC).transferFrom(msg.sender, treasury, fee)) revert TransferFailed();
         }
-
-        emit Receipt(signalId, s.publisher, msg.sender, s.price, fee, block.timestamp);
     }
 
     // ---- Views ----
@@ -198,6 +202,7 @@ contract SignalFeed {
 
     /// @notice Check active subscription status.
     function isSubscribed(address subscriber, address publisher) external view returns (bool) {
+        // forge-lint: disable-next-line(block-timestamp)
         return subscriptionExpiry[subscriber][publisher] >= block.timestamp;
     }
 
